@@ -42,6 +42,7 @@ results/
 
 # Claude Code
 .claude/
+!.claude/settings.json
 
 # Worktrees
 .worktrees/
