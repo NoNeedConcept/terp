@@ -6,6 +6,11 @@ Terp – a monorepo of small .NET foundation libraries by [NoNeedConcept](https:
 Two NuGet packages (`Terp`, `Terp.Akka`), sharing one version, released via release-please.
 Documentation at [terp.noneedconcept.org](https://terp.noneedconcept.org).
 
+## Conventions reference
+
+Base .NET and Akka.NET conventions: https://anvil.st0o0.net/llms-full.txt
+Below are Terp-specific extensions and overrides. When a rule here conflicts with Anvil, this file wins.
+
 ## Solution structure
 
 ```
@@ -49,7 +54,7 @@ Always use the solution file, never individual csproj files.
   Microsoft.Extensions.Hosting in library code (it is a test-only package). Do not add
   NuGet packages without good reason; these are libraries consumed by others.
 - **Hosting.** Startup gates are registered only via `services.AddStartupGate...` or `AddSingleton<IStartupGate>`; there is no builder-level overload, no options and no lifecycle-hook API (use `IHostApplicationLifetime` / `IHostedLifecycleService`). `ActorSystemSetup` allows one actor system per host.
-- **Conventional Commits** are enforced by commitlint.
+- **Conventional Commits** are enforced by commitlint (base CI/commit rules: see Anvil conventions).
 - **Minimum versions.** Library dependencies in `src/Directory.Packages.props` use
   `[x.y.z,)` floors; Renovate must not raise them. Raise a floor only when the code
   needs a newer API. A `ProjectReference` between Terp packages packs as `>=` the
@@ -84,66 +89,40 @@ Always use the solution file, never individual csproj files.
 `ContinuousIntegrationBuild`) turns all warnings into errors. Fix warnings locally with
 `dotnet format Terp.slnx` and check with `dotnet format Terp.slnx --verify-no-changes`.
 
-- File-scoped namespaces; the namespace matches the folder. One public type per file, file name = type name.
-- Types are `sealed` by default (CA1852); helpers without state are `static` classes (CA1052); the namespace matches the folder (IDE0130).
-- Always braces, Allman style, 4 spaces, LF, UTF-8 without BOM.
-- Private fields are `_camelCase`; constants are PascalCase.
+Base rules: see Anvil C# Conventions. Additional Terp rules:
+
 - Primary constructors only for pure forwarders.
 - DTOs and options are immutable records / `init` properties; a mutable class only for `IOptions`-bound configuration.
-- `ArgumentNullException.ThrowIfNull` on all public parameters. Nullable stays on; `!` only with a justification.
+- `ArgumentNullException.ThrowIfNull` on all public parameters.
 - XML docs on all public API (`summary`, `param`, `exception`); `<inheritdoc />` for implementations.
-- No `async void`, `.Result` or `.Wait()`; `CancellationToken` is the last parameter and is passed through.
 - `ConfigureAwait(false)` in library code (CA2007), not in tests or examples.
-- Prefer collection expressions (`[]`).
-- Tests: class `XxxTests`, `public sealed`, file name = class name; methods named `Method_Scenario_ExpectedResult` (PascalCase, FunkArr style, e.g. `PostResourceAsync_SuccessResponse_ReturnsIdAndName`);
-  async tests use `TestContext.Current.CancellationToken`. API snapshot classes are `CoreApiTests` / `AkkaApiTests` (abbreviations longer than two letters use .NET casing).
-- No comments that restate the code.
+- Helpers without state are `static` classes (CA1052); types are `sealed` by default (CA1852).
+- Test classes: `XxxTests`, `public sealed`, file name = class name; async tests use `TestContext.Current.CancellationToken`. API snapshot classes are `CoreApiTests` / `AkkaApiTests` (abbreviations longer than two letters use .NET casing).
 - Warnings are errors in CI. Suppress only in `.editorconfig`, with a reason, never with `#pragma`.
 - Do not add analyzer NuGet packages; the SDK analyzers (`AnalysisLevel` `latest-recommended`) are enough.
-- `TimeProvider` everywhere; never `DateTime.Now` or `DateTime.UtcNow` directly.
 - Enum-to-string: explicit `switch` with `ArgumentOutOfRangeException` default, not `ToString().ToLower()`.
 
 ## Akka conventions
 
-Adopted from FunkArr and Njord; apply when writing actors in `Terp.Akka` or consumer projects.
+Base rules (actor design, messaging, persistence, state management): see Anvil Akka.NET conventions. Apply when writing actors in `Terp.Akka` or consumer projects.
+Message naming: see Anvil Akka.NET conventions. Additional Terp rules:
 
-- **No `ContinueWith`** — use `PipeTo` with `success:` and `failure:` lambdas.
-- **No `Status.Failure`** — use project-owned `XxxFailed(Exception Cause)` records.
-- **No `EventStream`** — use explicit actor references; `EventStream.Subscribe` only in tests.
-- **No `IActorRef` constructor params** — resolve via `Context.GetActor<T>()` / `TryGetActor<T>()`.
-- **Actor naming**: `*Manager` (singleton/coordinator), `*Worker` (per-entity/per-request), `*Actor` (everything else).
-- **Actor state**: separate `<Actor>State.cs` file with immutable record, `Apply(event)` returns new state; actor is thin plumbing.
-  State is never sent raw — use `GetSnapshot()` → response record.
-- **Persistence**: `Persist(evt, callback)` for journal writes; `SaveSnapshot` interval-based (`LastSequenceNr % N == 0`), never after
-  every event; snapshot type is `Persisted*State`, not raw state.
 - **Passivation**: entity sends `Context.Parent.Tell(Passivate.Instance)` (or `Passivate(customStopMessage)`) to its parent region.
-
-## Message naming
-
-- Commands: `VerbNoun` with `VerbNounCompleted` / `VerbNounFailed` response pair, one file.
-- Queries: `QueryNoun` with `NounResult` / `NounFailed` response pair, one file.
-- Events: past tense (`OrderPlaced`, `ItemShipped`), in the persistence project.
-- `*Failed` always carries `Exception Cause`.
+- `EventStream.Subscribe` is allowed only in tests.
+- Resolve actors via `Context.GetActor<T>()` / `TryGetActor<T>()`.
 
 ## Metrics conventions
 
-- One `static` class `Telemetry` per domain with `internal static readonly Meter` and instruments.
-- Meter name: `<Project>.<Domain>` (e.g. `FunkArr.Search`). Instrument names: `snake_case`.
-- Tags: short lowercase, bounded cardinality — never unbounded IDs.
-- Instrument at the operation boundary (where it completes), not at the call site.
+Base metrics pattern (one meter per domain, naming, tags): see Anvil Observability conventions. Additional Terp rules:
+
 - Use `histogram.TimeAsync(...)` for async timing; `histogram.StartTimer(...)` for sync or cross-message timing.
 
 ## Test assertion conventions
 
-- No `!.` on nullable access in tests: `Assert.NotNull(value)` first, then access members.
-- `var item = Assert.Single(collection)` instead of `collection[0]` for single-element collections; assert the count before indexing several elements.
-- Assert the exact computed value (content, count, text), not just non-null/non-empty; no vacuous assertion after a value is already proven.
-- Exceptions: `var ex = Assert.Throws<T>(...)` / `await Assert.ThrowsAsync<T>(...)`, then assert `ex.ParamName` / `ex.Message`, not only the type.
-- `Assert.Multiple` for grouped assertions on the same object; `Assert.Equal(expected, actual)` instead of `Assert.True(a == b)`.
-- `Assert.IsType<T>(obj, exactMatch: false)` for interface/base-type conformance instead of an unchecked cast.
-- No `Thread.Sleep` or arbitrary delay to wait for async state: use a bounded wait with a timeout (`TaskCompletionSource` + `WaitAsync`, `AwaitAssert`, `ExpectMsg`).
-- Prefer `Theory` for small input/output sweeps; separate `[Fact]`s when each case needs a large distinct fixture.
-- `FakeTimeProvider` or fixed timestamp in time-dependent tests, never `DateTime.UtcNow`.
+Base assertion and test philosophy rules: see Anvil Testing conventions. Terp-specific patterns:
+
+- Test method names: `Method_Scenario_ExpectedResult` (PascalCase, FunkArr style, e.g. `PostResourceAsync_SuccessResponse_ReturnsIdAndName`).
+- Bounded waits: `TaskCompletionSource` + `WaitAsync`, `AwaitAssert`, `ExpectMsg`.
 - Actor tests: collaborators as `CreateTestProbe()` registered via `ActorRegistry.For(Sys).Register<T>(probe)`.
 - State records are tested as plain unit tests, separate from actor message-routing tests.
 
