@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -30,6 +31,7 @@ internal sealed class DemoSetup
     public void Setup(IServiceCollection services, SetupContext context)
     {
         SetupTrace.Add(nameof(IServiceCollection));
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton(new AppInfo(context.Environment.ApplicationName, context.Configuration["Demo:Greeting"] ?? "no greeting"));
     }
 

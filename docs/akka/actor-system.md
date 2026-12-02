@@ -58,9 +58,9 @@ A second registration would replace the first without any message. Terp stops yo
 
 - not be null, empty or whitespace,
 - start with an ASCII letter or digit,
-- contain only ASCII letters, digits, `-` and `_`.
+- contain only ASCII letters, digits and `-` (the same rule Akka.NET enforces; no underscore, dot or space).
 
-Otherwise `Setup` throws an `ArgumentException` that names the offending value. `"funkarr"`, `"terp-example"` and `"shop_2"` pass. `"my system"` and `"-shop"` do not.
+Otherwise `Setup` throws an `ArgumentException` that names the offending value. `"funkarr"`, `"terp-example"` and `"shop-2"` pass. `"my system"`, `"-shop"` and `"shop_2"` do not.
 
 ## Related
 

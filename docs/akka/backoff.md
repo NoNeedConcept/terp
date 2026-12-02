@@ -34,6 +34,8 @@ var props = Props.Create<ConnectionActor>().BackoffOnStop("connection");
 
 ::: info Choosing one
 Use `BackoffOnFailure` for actors that crash on errors. Use `BackoffOnStop` for actors that end themselves, for example when a connection closes, and should be started again.
+
+Persistent actors (`ReceivePersistentActor` and friends) do not throw on a journal failure; they stop themselves after a failed persist or recovery, and a `BackoffOnFailure` supervisor stops with them. Wrapping a persistent actor in a backoff supervisor is optional; if you do wrap one, use `BackoffOnStop`. If such an actor also stops itself on purpose, set `configure: o => o.WithFinalStopMessage(...)` so it is not started again. Add `o.WithDefaultStoppingStrategy()` when crashes should also wait for the delay instead of restarting immediately.
 :::
 
 ## Defaults

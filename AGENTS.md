@@ -8,8 +8,43 @@ Documentation at [terp.noneedconcept.org](https://terp.noneedconcept.org).
 
 ## Conventions reference
 
-Base .NET and Akka.NET conventions: https://anvil.st0o0.net/llms-full.txt
+Anvil (https://anvil.st0o0.net) is binding for all C# in this repository. It is a requirement, not background reading.
+
+- Index of pages: https://anvil.st0o0.net/llms.txt (full text: https://anvil.st0o0.net/llms-full.txt)
+- Look conventions and library docs up with the `snotra` MCP tools (`search_docs`, `read_page`, `list_pages`) before fetching URLs; the sources are listed in `.snotra.json`.
+- Read the matching Anvil page before writing or changing code in an area. If the `anvil` Claude Code plugin is installed it hands the page over on the first edit per topic; otherwise read it yourself.
+- When delegating C# work to a subagent, state in the prompt that Anvil is binding.
+
 Below are Terp-specific extensions and overrides. When a rule here conflicts with Anvil, this file wins.
+
+## Hard rules
+
+These rules are binding and repeat the most-violated parts of Anvil. They are not the whole of Anvil: read the matching page (snotra `read_page`) before working in an area.
+
+### Always
+
+- Every new enum starts with `Unknown = 0`; every member of a persistence enum has an explicit `int` value that is never changed, reused or reordered.
+- Convert between enum types only with an exhaustive `switch` expression whose `_ => throw new ArgumentOutOfRangeException(...)` arm covers `Unknown`; never `(Target)(int)source`.
+- Never use `string` for a value from a known finite set and never call `.ToString()` on an enum in a response.
+- Never add `<NoWarn>` or `#pragma warning disable`; fix the code. Do not modify `.editorconfig` (it is the unmodified .NET default plus three settings) and do not suppress anything. The build stays at 0 warnings; run `dotnet format` after editing `.cs` files.
+- Add and remove packages only with `dotnet add package` / `dotnet remove package`, never by editing `.csproj` or `Directory.Packages.props` by hand.
+- No `async void`, `.Result` or `.Wait()`; pass a `CancellationToken` through wherever the signature allows one; inject `TimeProvider`, never read `DateTime.Now` / `DateTime.UtcNow`.
+- Tests assert the exact value (never only "not null" or "did not throw"), never use `Thread.Sleep` / `Task.Delay`, and pass `TestContext.Current.CancellationToken`.
+
+Details: `/csharp/coding-standards/`, `/csharp/async-patterns/`, `/csharp/type-design/`, `/csharp/enum-conventions/`, `/testing/philosophy/`, `/testing/assertions/`, `/getting-started/project-scaffolding/`.
+
+### Akka.NET
+
+- Domain state lives in its own `sealed class <Actor>State` (never as fields on the actor), mutated only through `Apply(...)` overloads; reply with `GetSnapshot()`, never the state object.
+- Never pass `IActorRef` as a constructor parameter; resolve actors with `Context.GetActor<TMarker>()` or `IActorRegistry`, and create actors with DI dependencies via `resolver.Props<T>()` (children: `Context.ResolveChildActor<T>(name)`).
+- Use `PipeTo(Self, success:, failure:)` with a project-owned `XxxFailed(Exception Cause)` record; never `ContinueWith`.
+- Akka.Streams: check the built-in stages first (for asking an actor the `.Ask<T>(actor, timeout)` stage); write a custom `GraphStage` or `SelectAsync` + `actor.Ask` only when no built-in stage does the job.
+- Akka.Streams: stage lambdas use only their parameters and injected services; never close over actor fields, `Context`, `Sender` or other mutable state. A stream continues after a failing element only via `.ResumeOnError(log)`; never a silent resume strategy.
+- Persistence: snapshot only `_state.GetPersistenceState()` at an interval (`LastSequenceNr % SnapshotInterval == 0`), never unconditionally; persistence DTOs are extend-only records. Never call `Persist`/`PersistAll` inside a `DeferAsync` callback: the events are written, but commands are no longer stashed and the actor stops processing commands afterwards.
+- A backoff supervisor is optional; if a persistent actor is wrapped, use `BackoffOnStop`, never `BackoffOnFailure`; shard and region entities are never wrapped.
+- Actors log with `ILoggingAdapter` (`Context.GetLogger()`), never `ILogger`; test actors with `TestProbe`s and never mock actors.
+
+Details: `/akka/actor-design/`, `/akka/state-management/`, `/akka/messaging/`, `/akka/persistence/`, `/akka/streams/`, `/akka/supervision/`, `/akka/cluster/`, `/testing/actor-testing/`, `/observability/logging/`.
 
 ## Solution structure
 
@@ -19,7 +54,6 @@ src/
   Terp/                      # Foundation helpers incl. host setups and startup gates (NuGet package, folder Hosting = namespace Terp.Hosting)
   Terp.Akka/                 # Akka.NET helpers on Akka.Hosting (NuGet package; subfolders Hosting/ and Entities/ map to namespaces)
   Terp.Tests/ Terp.Akka.Tests/  # Unit tests
-  Terp.API.Tests/            # Public-API snapshot tests (Verify + PublicApiGenerator)
   Terp.Example/ Terp.Akka.Example/  # Runnable demo apps (IsPackable=false, not shipped); Terp.Example is the Native AOT proof (PublishAot)
 ```
 
@@ -34,7 +68,7 @@ There are exactly two packages (`Terp` <- `Terp.Akka`); new functionality goes i
 
 ## Build & test
 
-All commands run from repo root:
+The build command runs from the repo root; `dotnet test` and `dotnet format` (which use `Terp.slnx` without a path) run from `src/`:
 
 ```powershell
 dotnet build src/Terp.slnx   # add -p:ContinuousIntegrationBuild=true to treat warnings as errors like CI
@@ -59,11 +93,12 @@ Always use the solution file, never individual csproj files.
   `[x.y.z,)` floors; Renovate must not raise them. Raise a floor only when the code
   needs a newer API. A `ProjectReference` between Terp packages packs as `>=` the
   referenced version. Both packages are always released together with the same version.
-- **API snapshot tests.** `src/Terp.API.Tests` snapshots the public API of `Terp` and
-  `Terp.Akka` in `verify/*.verified.txt`. If an API test fails after an intentional public
-  API change, review the diff and update the snapshot (rename the `.received.` file to
-  `.verified.`). API-breaking changes need a `feat!:` / `BREAKING CHANGE` commit so
-  release-please bumps the major version. Never commit `.received.` files.
+- **Public API.** The public API of `Terp` and `Terp.Akka` is pinned by Microsoft.CodeAnalysis.PublicApiAnalyzers
+  (`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` next to each csproj). A new public member goes into
+  `PublicAPI.Unshipped.txt` (IDE code fix or `dotnet format analyzers --diagnostics RS0016`). Removing or changing a shipped
+  member is a breaking change: it needs a `*REMOVED*` entry and a `feat!:` / `fix!:` commit so release-please bumps the major
+  version. At release the unshipped entries move to `PublicAPI.Shipped.txt`. Standing owner rule: the public API stays exactly as it is;
+  no removals, renames, `[Obsolete]` markings or new members unless the owner asks for it.
 
 ## Setups (namespace Terp.Hosting, in Terp)
 
@@ -87,7 +122,7 @@ Always use the solution file, never individual csproj files.
 
 `.editorconfig` is authoritative; violations are build warnings, and CI (`GITHUB_ACTIONS` /
 `ContinuousIntegrationBuild`) turns all warnings into errors. Fix warnings locally with
-`dotnet format Terp.slnx` and check with `dotnet format Terp.slnx --verify-no-changes`.
+`dotnet format Terp.slnx` and check with `dotnet format Terp.slnx --verify-no-changes` (both from `src/`).
 
 Base rules: see Anvil C# Conventions. Additional Terp rules:
 
@@ -95,11 +130,11 @@ Base rules: see Anvil C# Conventions. Additional Terp rules:
 - DTOs and options are immutable records / `init` properties; a mutable class only for `IOptions`-bound configuration.
 - `ArgumentNullException.ThrowIfNull` on all public parameters.
 - XML docs on all public API (`summary`, `param`, `exception`); `<inheritdoc />` for implementations.
-- `ConfigureAwait(false)` in library code (CA2007), not in tests or examples.
+- `ConfigureAwait(false)` in library code, examples and tests (a convention checked in review; the default `.editorconfig` does not enforce CA2007; where a test must resume on its context use `ConfigureAwait(true)`).
 - Helpers without state are `static` classes (CA1052); types are `sealed` by default (CA1852).
-- Test classes: `XxxTests`, `public sealed`, file name = class name; async tests use `TestContext.Current.CancellationToken`. API snapshot classes are `CoreApiTests` / `AkkaApiTests` (abbreviations longer than two letters use .NET casing).
-- Warnings are errors in CI. Suppress only in `.editorconfig`, with a reason, never with `#pragma`.
-- Do not add analyzer NuGet packages; the SDK analyzers (`AnalysisLevel` `latest-recommended`) are enough.
+- Test classes: `XxxTests`, `public sealed`, file name = class name; async tests use `TestContext.Current.CancellationToken`.
+- Warnings are errors in CI. Never suppress them: no `#pragma`, no `.editorconfig` changes.
+- Do not add analyzer NuGet packages except `Microsoft.CodeAnalysis.PublicApiAnalyzers` (public API pinning); the SDK analyzers (`AnalysisLevel` `latest-recommended`) are enough otherwise.
 - Enum-to-string: explicit `switch` with `ArgumentOutOfRangeException` default, not `ToString().ToLower()`.
 
 ## Akka conventions
@@ -128,11 +163,10 @@ Base assertion and test philosophy rules: see Anvil Testing conventions. Terp-sp
 
 ## CI
 
-- `TreatWarningsAsErrors` is enabled in `src/Directory.Build.props` when `ContinuousIntegrationBuild` is `true`
-  (set automatically on GitHub Actions). Reproduce locally with `-p:ContinuousIntegrationBuild=true`
-  (use `-p:`, not `/p:`, in Git Bash).
+- `TreatWarningsAsErrors` is enabled unconditionally in `src/Directory.Build.props`, locally and in CI.
+  `ContinuousIntegrationBuild=true` (set automatically on GitHub Actions) only adds deterministic-build settings; `-p:ContinuousIntegrationBuild=true` (use `-p:`, not `/p:`, in Git Bash) reproduces CI.
 - `EnforceCodeStyleInBuild` is on, so code-style rules from `.editorconfig` (IDE*) fail the CI build too.
-- Test and example projects also generate the XML doc file (needed for IDE0005); CS1591 is silenced there in `.editorconfig`.
+- Documentation file: `src/Directory.Build.props` sets `GenerateDocumentationFile=true` for every project; the two test projects (`Terp.Tests`, `Terp.Akka.Tests`) turn it off in their csproj, the example projects keep it on. Nowhere is CS1591 silenced: `src/.editorconfig` is the unmodified .NET default plus three settings, and the repository-root `.editorconfig` relaxations for `**.Tests` and `**.Example` are not applied to `src/**`, because `src/.editorconfig` sets `root = true`. CS1591 does not fire in the examples because their types are `internal`. CA2007 and the naming/type rules above (`ConfigureAwait`, `static` helpers, `sealed` types) are conventions checked in review, not build-enforced.
 - `.github/workflows/extra-ci.yml` publishes `Terp.Example` with Native AOT on every pull request, so trim/AOT warnings in `Terp` fail CI.
   The shared `dotnet-ci.yml` only builds, tests and formats, it does not run ILC. Locally this needs the MSVC toolchain (a VS developer shell on Windows).
 

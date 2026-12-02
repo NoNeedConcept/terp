@@ -19,7 +19,6 @@
   </Folder>
   <Project Path="Terp.Akka/Terp.Akka.csproj" />
   <Project Path="Terp.Akka.Tests/Terp.Akka.Tests.csproj" />
-  <Project Path="Terp.API.Tests/Terp.API.Tests.csproj" />
   <Project Path="Terp.Tests/Terp.Tests.csproj" />
   <Project Path="Terp/Terp.csproj" />
 </Solution>

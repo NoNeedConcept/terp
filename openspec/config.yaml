@@ -22,7 +22,7 @@ context: |
   - Dependency-light: only abstractions, no concrete implementations in library code
   - Central Package Management (`Directory.Packages.props`), minimum version floors `[x.y.z,)`
   - Versions injected by CI from `.release-please-manifest.json`, never in csproj
-  - API surface snapshotted in `Terp.API.Tests` (Verify + PublicApiGenerator)
+  - API surface pinned by PublicApiAnalyzers (`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`)
 
   ## C# conventions (enforced by .editorconfig + CI)
 
@@ -42,6 +42,8 @@ context: |
   Type: Geist (headings/body), Geist Mono (code)
   Assets: `docs/brand/` (full CI design kit)
 
+  Conventions: all C# follows Anvil (https://anvil.st0o0.net). The `## Hard rules` section in AGENTS.md is binding for every artifact and every task. Look pages up with the snotra MCP tools (`search_docs`, `read_page`) instead of guessing.
+
 rules:
   proposal:
     - Reference the affected package (Terp or Terp.Akka) in the title
@@ -54,13 +56,16 @@ rules:
     - Note any new dependencies and justify them (dependency-light principle)
     - Show which ISetup<T> targets are affected, if any
     - Reference existing patterns in the codebase rather than inventing new ones
+    - "List the Anvil pages that apply to this change and state how the design follows them; any deviation needs a stated reason."
   tasks:
     - One task per logical unit of work (one file change, one test, one config update)
-    - Tasks that touch public API must include an API snapshot update step
+    - Tasks that touch public API must include a `PublicAPI.Unshipped.txt` update step
     - Include a "verify" task at the end (build + test + format check)
     - Mark tasks that need conventional commit scope (feat, fix, etc.)
+    - "Each implementation chunk starts with reading the Anvil pages for the areas it touches (snotra `read_page`)."
+    - "The validation section includes `dotnet format --verify-no-changes` and the test command from AGENTS.md; no task may modify `.editorconfig` or suppress warnings."
   specs:
     - Use C# code fences for API examples
     - Reference the namespace and package where types live
     - Note nullability and CancellationToken requirements
-    - If adding a public type, show the expected API snapshot diff
+    - If adding a public type, show the expected `PublicAPI.Unshipped.txt` entries

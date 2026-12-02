@@ -1,0 +1,80 @@
+#nullable enable
+const Terp.Diagnostics.TerpHttpMetricsHandler.ApiTagName = "api" -> string!
+const Terp.Diagnostics.TerpHttpMetricsHandler.StatusClassTagName = "status_class" -> string!
+static Terp.DateTimeExtensions.IsBetween(this System.DateTime dateTime, System.DateTime lowerBound, System.DateTime upperBound) -> bool
+static Terp.DateTimeExtensions.IsInFuture(this System.DateTime dateTime, System.TimeProvider? timeProvider = null) -> bool
+static Terp.DateTimeExtensions.IsPast(this System.DateTime dateTime, System.TimeProvider? timeProvider = null) -> bool
+static Terp.DateTimeExtensions.IsToday(this System.DateTime dateTime, System.TimeProvider? timeProvider = null) -> bool
+static Terp.DateTimeExtensions.IsWeekend(this System.DateTime dateTime) -> bool
+static Terp.DateTimeExtensions.IsWorkday(this System.DateTime dateTime) -> bool
+static Terp.Diagnostics.CounterExtensions.Down<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter) -> void
+static Terp.Diagnostics.CounterExtensions.Down<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter, System.Collections.Generic.KeyValuePair<string!, object?> tag) -> void
+static Terp.Diagnostics.CounterExtensions.Down<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter, System.Collections.Generic.KeyValuePair<string!, object?> tag1, System.Collections.Generic.KeyValuePair<string!, object?> tag2) -> void
+static Terp.Diagnostics.CounterExtensions.Down<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, object?>> tags) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.Counter<T>! counter) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.Counter<T>! counter, System.Collections.Generic.KeyValuePair<string!, object?> tag) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.Counter<T>! counter, System.Collections.Generic.KeyValuePair<string!, object?> tag1, System.Collections.Generic.KeyValuePair<string!, object?> tag2) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.Counter<T>! counter, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, object?>> tags) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter, System.Collections.Generic.KeyValuePair<string!, object?> tag) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter, System.Collections.Generic.KeyValuePair<string!, object?> tag1, System.Collections.Generic.KeyValuePair<string!, object?> tag2) -> void
+static Terp.Diagnostics.CounterExtensions.Up<T>(this System.Diagnostics.Metrics.UpDownCounter<T>! counter, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, object?>> tags) -> void
+static Terp.Diagnostics.HistogramTimerExtensions.StartTimer(this System.Diagnostics.Metrics.Histogram<double>! histogram, System.Collections.Generic.KeyValuePair<string!, object?> tag, System.TimeProvider? timeProvider = null) -> Terp.Diagnostics.TimerScope
+static Terp.Diagnostics.HistogramTimerExtensions.StartTimer(this System.Diagnostics.Metrics.Histogram<double>! histogram, System.Collections.Generic.KeyValuePair<string!, object?> tag1, System.Collections.Generic.KeyValuePair<string!, object?> tag2, System.TimeProvider? timeProvider = null) -> Terp.Diagnostics.TimerScope
+static Terp.Diagnostics.HistogramTimerExtensions.StartTimer(this System.Diagnostics.Metrics.Histogram<double>! histogram, System.ReadOnlySpan<System.Collections.Generic.KeyValuePair<string!, object?>> tags, System.TimeProvider? timeProvider = null) -> Terp.Diagnostics.TimerScope
+static Terp.Diagnostics.HistogramTimerExtensions.StartTimer(this System.Diagnostics.Metrics.Histogram<double>! histogram, System.TimeProvider? timeProvider = null) -> Terp.Diagnostics.TimerScope
+static Terp.Diagnostics.HistogramTimerExtensions.TimeAsync(this System.Diagnostics.Metrics.Histogram<double>! histogram, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! action, System.Diagnostics.TagList tags = default(System.Diagnostics.TagList), System.TimeProvider? timeProvider = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Terp.Diagnostics.HistogramTimerExtensions.TimeAsync<T>(this System.Diagnostics.Metrics.Histogram<double>! histogram, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<T>!>! action, System.Diagnostics.TagList tags = default(System.Diagnostics.TagList), System.TimeProvider? timeProvider = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<T>!
+static Terp.Hosting.ApplicationSetupChainExtensions.Setups<TApplication>(this TApplication app) -> Terp.Hosting.SetupChain<TApplication>
+static Terp.Hosting.BuilderSetupChainExtensions.Setups<TBuilder>(this TBuilder builder) -> Terp.Hosting.SetupChain<TBuilder>
+static Terp.Hosting.Gates.StartupGateExtensions.AddStartupGate(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! check) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Terp.Hosting.Gates.StartupGateExtensions.AddStartupGate<TGate>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Terp.Network.PortFinder.FindFreeLocalPort() -> int
+static Terp.Resilience.Backoff.Create(System.TimeSpan initialDelay, double multiplier = 2, System.TimeSpan? maxDelay = null, System.Random? random = null) -> Terp.Resilience.BackoffPolicy!
+Terp.DateTimeExtensions
+Terp.Diagnostics.CounterExtensions
+Terp.Diagnostics.HistogramTimerExtensions
+Terp.Diagnostics.TerpHttpMetricsHandler
+Terp.Diagnostics.TerpHttpMetricsHandler.TerpHttpMetricsHandler(string! apiName) -> void
+Terp.Diagnostics.TimerScope
+Terp.Diagnostics.TimerScope.Dispose() -> void
+Terp.Diagnostics.TimerScope.Fail() -> void
+Terp.Diagnostics.TimerScope.TimerScope() -> void
+Terp.Hosting.ApplicationSetupChainExtensions
+Terp.Hosting.BuilderSetupChainExtensions
+Terp.Hosting.Gates.IStartupGate
+Terp.Hosting.Gates.IStartupGate.CheckAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+Terp.Hosting.Gates.IStartupGate.Name.get -> string!
+Terp.Hosting.Gates.StartupGateExtensions
+Terp.Hosting.ISetup
+Terp.Hosting.ISetup<TTarget>
+Terp.Hosting.ISetup<TTarget>.Setup(TTarget target, Terp.Hosting.SetupContext! context) -> void
+Terp.Hosting.SetupChain<TTarget>
+Terp.Hosting.SetupChain<TTarget>.Add(Terp.Hosting.ISetup! setup) -> Terp.Hosting.SetupChain<TTarget>
+Terp.Hosting.SetupChain<TTarget>.Add<TSetup>() -> Terp.Hosting.SetupChain<TTarget>
+Terp.Hosting.SetupChain<TTarget>.SetupChain() -> void
+Terp.Hosting.SetupContext
+Terp.Hosting.SetupContext.Configuration.get -> Microsoft.Extensions.Configuration.IConfiguration!
+Terp.Hosting.SetupContext.Environment.get -> Microsoft.Extensions.Hosting.IHostEnvironment!
+Terp.Hosting.SetupContext.SetupContext(Microsoft.Extensions.Configuration.IConfiguration! configuration, Microsoft.Extensions.Hosting.IHostEnvironment! environment) -> void
+Terp.IWithId
+Terp.IWithId.Id.get -> System.Guid
+Terp.Network.PortFinder
+Terp.Options.ValidationFailures
+Terp.Options.ValidationFailures.Add(string! message) -> void
+Terp.Options.ValidationFailures.Count.get -> int
+Terp.Options.ValidationFailures.Require(bool condition, string! message) -> void
+Terp.Options.ValidationFailures.Section.get -> string?
+Terp.Options.ValidationFailures.ToResult() -> Microsoft.Extensions.Options.ValidateOptionsResult!
+Terp.Options.ValidationFailures.ValidationFailures(string? section = null) -> void
+Terp.Resilience.Backoff
+Terp.Resilience.BackoffPolicy
+Terp.Resilience.BackoffPolicy.Delay(int attempt) -> System.TimeSpan
+Terp.Resilience.BackoffPolicy.DelayWithJitter(int attempt) -> System.TimeSpan
+Terp.Threading.AsyncLock
+Terp.Threading.AsyncLock.AcquireAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<Terp.Threading.AsyncLockScope>
+Terp.Threading.AsyncLock.AsyncLock() -> void
+Terp.Threading.AsyncLock.Dispose() -> void
+Terp.Threading.AsyncLockScope
+Terp.Threading.AsyncLockScope.AsyncLockScope() -> void
+Terp.Threading.AsyncLockScope.Dispose() -> void

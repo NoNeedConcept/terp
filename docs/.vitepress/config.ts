@@ -144,6 +144,7 @@ export default defineConfig({
           { text: 'Resolve', link: '/akka/resolve' },
           { text: 'Registry', link: '/akka/registry' },
           { text: 'Backoff', link: '/akka/backoff' },
+          { text: 'Stream supervision', link: '/akka/stream-supervision' },
           { text: 'Entity region', link: '/akka/entity-region' }
         ]
       },

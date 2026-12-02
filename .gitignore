@@ -30,9 +30,6 @@ BenchmarkDotNet.Artifacts/
 # Environment files
 **.env
 
-# Verify snapshot testing
-*.received.*
-
 # Generated API reference (rebuilt from XML docs during docs build)
 docs/api/
 

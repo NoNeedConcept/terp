@@ -1,0 +1,80 @@
+#nullable enable
+abstract Terp.Akka.Hosting.ActorSystemSetup.ActorSystemName.get -> string!
+abstract Terp.Akka.Hosting.ActorSystemSetup.BuildSystem(Akka.Hosting.AkkaConfigurationBuilder! builder, System.IServiceProvider! serviceProvider) -> void
+override Terp.Akka.Entities.EntityIdExtractor.EntityId(object! message) -> string?
+override Terp.Akka.Entities.EntityRegionOptions.Equals(object? obj) -> bool
+override Terp.Akka.Entities.EntityRegionOptions.GetHashCode() -> int
+override Terp.Akka.Entities.EntityRegionOptions.ToString() -> string!
+static Terp.Akka.AkkaOptionsExtensions.Match<T>(this Akka.Util.Option<T> option, System.Action<T>! some, System.Action! none) -> void
+static Terp.Akka.AkkaOptionsExtensions.Match<TIn, TOut>(this Akka.Util.Option<TIn> option, System.Func<TIn, TOut>! some, System.Func<TOut>! none) -> TOut
+static Terp.Akka.BackoffExtensions.BackoffOnFailure(this Akka.Actor.Props! childProps, string! childName, System.TimeSpan? minBackoff = null, System.TimeSpan? maxBackoff = null, double randomFactor = 0.2, System.Func<Akka.Pattern.BackoffOptions!, Akka.Pattern.BackoffOptions!>? configure = null) -> Akka.Actor.Props!
+static Terp.Akka.BackoffExtensions.BackoffOnStop(this Akka.Actor.Props! childProps, string! childName, System.TimeSpan? minBackoff = null, System.TimeSpan? maxBackoff = null, double randomFactor = 0.2, System.Func<Akka.Pattern.BackoffOptions!, Akka.Pattern.BackoffOptions!>? configure = null) -> Akka.Actor.Props!
+static Terp.Akka.ContextExtensions.ChildForward(this Akka.Actor.IActorContext! context, string! name, object! message) -> bool
+static Terp.Akka.ContextExtensions.ChildTell(this Akka.Actor.IActorContext! context, string! name, object! message) -> bool
+static Terp.Akka.ContextExtensions.GetChild(this Akka.Actor.IActorContext! context, string! name) -> Akka.Util.Option<Akka.Actor.IActorRef!>
+static Terp.Akka.Entities.EntityIdExtractor.Instance.get -> Terp.Akka.Entities.EntityIdExtractor!
+static Terp.Akka.Entities.EntityRegionExtensions.WithEntityRegion<TKey>(this Akka.Hosting.AkkaConfigurationBuilder! builder, System.Func<Akka.DependencyInjection.IDependencyResolver!, Akka.Actor.Props!>! entityPropsFactory, System.Action<Terp.Akka.Entities.EntityRegionOptions!>? configure = null, Akka.Cluster.Sharding.IMessageExtractor? extractor = null) -> Akka.Hosting.AkkaConfigurationBuilder!
+static Terp.Akka.Entities.EntityRegionOptions.operator !=(Terp.Akka.Entities.EntityRegionOptions? left, Terp.Akka.Entities.EntityRegionOptions? right) -> bool
+static Terp.Akka.Entities.EntityRegionOptions.operator ==(Terp.Akka.Entities.EntityRegionOptions? left, Terp.Akka.Entities.EntityRegionOptions? right) -> bool
+static Terp.Akka.Hosting.ActorRegistrationExtensions.AddActorRegistration<T>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Terp.Akka.Hosting.ActorRegistrationExtensions.ApplyRegistrations(this Akka.Hosting.AkkaConfigurationBuilder! builder, System.IServiceProvider! provider) -> Akka.Hosting.AkkaConfigurationBuilder!
+static Terp.Akka.RegistryExtensions.GetActor<T>(this Akka.Actor.ActorSystem! system) -> Akka.Actor.IActorRef!
+static Terp.Akka.RegistryExtensions.GetActor<T>(this Akka.Actor.IActorContext! context) -> Akka.Actor.IActorRef!
+static Terp.Akka.RegistryExtensions.GetActorAsync<T>(this Akka.Actor.ActorSystem! system) -> System.Threading.Tasks.Task<Akka.Actor.IActorRef!>!
+static Terp.Akka.RegistryExtensions.GetActorAsync<T>(this Akka.Actor.IActorContext! context) -> System.Threading.Tasks.Task<Akka.Actor.IActorRef!>!
+static Terp.Akka.RegistryExtensions.GetRegistry(this Akka.Actor.ActorSystem! system) -> Akka.Hosting.IReadOnlyActorRegistry!
+static Terp.Akka.RegistryExtensions.TryGetActor(this Akka.Actor.ActorSystem! system, System.Type! key, out Akka.Actor.IActorRef! actor) -> bool
+static Terp.Akka.RegistryExtensions.TryGetActor(this Akka.Actor.IActorContext! context, System.Type! key, out Akka.Actor.IActorRef! actor) -> bool
+static Terp.Akka.RegistryExtensions.TryGetActor<T>(this Akka.Actor.ActorSystem! system, out Akka.Actor.IActorRef! actor) -> bool
+static Terp.Akka.RegistryExtensions.TryGetActor<T>(this Akka.Actor.IActorContext! context, out Akka.Actor.IActorRef! actor) -> bool
+static Terp.Akka.ResolveExtensions.ResolveActor<TActor>(this Akka.Actor.ActorSystem! system, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveActor<TActor>(this Akka.Actor.ActorSystem! system, string? name, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveActor<TActor>(this Akka.Actor.ActorSystem! system, string? name, System.Func<Akka.Actor.Props!, Akka.Actor.Props!>! configure, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveActor<TActor>(this Akka.Actor.ActorSystem! system, System.Func<Akka.Actor.Props!, Akka.Actor.Props!>! configure, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveActor<TActor>(this Akka.Actor.IActorContext! context, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveActor<TActor>(this Akka.Actor.IActorContext! context, string? name, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveChildActor<TActor>(this Akka.Actor.IActorContext! context, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveChildActor<TActor>(this Akka.Actor.IActorContext! context, string? name, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveChildActor<TActor>(this Akka.Actor.IActorContext! context, string? name, System.Func<Akka.Actor.Props!, Akka.Actor.Props!>! configure, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.ResolveExtensions.ResolveChildActor<TActor>(this Akka.Actor.IActorContext! context, System.Func<Akka.Actor.Props!, Akka.Actor.Props!>! configure, params object![]! args) -> Akka.Actor.IActorRef!
+static Terp.Akka.StreamSupervisionExtensions.ResumeOnError<TIn, TOut, TMat>(this Akka.Streams.Dsl.Flow<TIn, TOut, TMat>! flow) -> Akka.Streams.Dsl.Flow<TIn, TOut, TMat>!
+static Terp.Akka.StreamSupervisionExtensions.ResumeOnError<TIn, TOut, TMat>(this Akka.Streams.Dsl.Flow<TIn, TOut, TMat>! flow, Akka.Event.ILoggingAdapter! log) -> Akka.Streams.Dsl.Flow<TIn, TOut, TMat>!
+static Terp.Akka.StreamSupervisionExtensions.ResumeOnError<TOut, TMat>(this Akka.Streams.Dsl.Source<TOut, TMat>! source) -> Akka.Streams.Dsl.Source<TOut, TMat>!
+static Terp.Akka.StreamSupervisionExtensions.ResumeOnError<TOut, TMat>(this Akka.Streams.Dsl.Source<TOut, TMat>! source, Akka.Event.ILoggingAdapter! log) -> Akka.Streams.Dsl.Source<TOut, TMat>!
+Terp.Akka.AkkaOptionsExtensions
+Terp.Akka.BackoffExtensions
+Terp.Akka.ContextExtensions
+Terp.Akka.Entities.EntityIdExtractor
+Terp.Akka.Entities.EntityIdExtractor.EntityIdExtractor(int maxNumberOfShards) -> void
+Terp.Akka.Entities.EntityRegionActor
+Terp.Akka.Entities.EntityRegionActor.EntityRegionActor(System.Func<Akka.Actor.IActorContext!, string!, Akka.Actor.IActorRef!>! entityFactory, Akka.Cluster.Sharding.IMessageExtractor! extractor, Terp.Akka.Entities.EntityRegionOptions! options, string! regionTag, System.TimeProvider? timeProvider = null) -> void
+Terp.Akka.Entities.EntityRegionActor.Timers.get -> Akka.Actor.ITimerScheduler!
+Terp.Akka.Entities.EntityRegionActor.Timers.set -> void
+Terp.Akka.Entities.EntityRegionExtensions
+Terp.Akka.Entities.EntityRegionOptions
+Terp.Akka.Entities.EntityRegionOptions.<Clone>$() -> Terp.Akka.Entities.EntityRegionOptions!
+Terp.Akka.Entities.EntityRegionOptions.EntityRegionOptions() -> void
+Terp.Akka.Entities.EntityRegionOptions.Equals(Terp.Akka.Entities.EntityRegionOptions? other) -> bool
+Terp.Akka.Entities.EntityRegionOptions.MaxBufferedMessagesPerEntity.get -> int
+Terp.Akka.Entities.EntityRegionOptions.MaxBufferedMessagesPerEntity.init -> void
+Terp.Akka.Entities.EntityRegionOptions.MaxEntities.get -> int
+Terp.Akka.Entities.EntityRegionOptions.MaxEntities.init -> void
+Terp.Akka.Entities.EntityRegionOptions.MaxRestarts.get -> int
+Terp.Akka.Entities.EntityRegionOptions.MaxRestarts.init -> void
+Terp.Akka.Entities.EntityRegionOptions.PassivationInterval.get -> System.TimeSpan
+Terp.Akka.Entities.EntityRegionOptions.PassivationInterval.init -> void
+Terp.Akka.Entities.EntityRegionOptions.PassivationTimeout.get -> System.TimeSpan
+Terp.Akka.Entities.EntityRegionOptions.PassivationTimeout.init -> void
+Terp.Akka.Entities.EntityRegionOptions.RestartWindow.get -> System.TimeSpan
+Terp.Akka.Entities.EntityRegionOptions.RestartWindow.init -> void
+Terp.Akka.Hosting.ActorRegistrationExtensions
+Terp.Akka.Hosting.ActorSystemSetup
+Terp.Akka.Hosting.ActorSystemSetup.ActorSystemSetup() -> void
+Terp.Akka.Hosting.ActorSystemSetup.Setup(Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Terp.Hosting.SetupContext! context) -> void
+Terp.Akka.Hosting.IActorRegistration
+Terp.Akka.Hosting.IActorRegistration.Configure(Akka.Hosting.AkkaConfigurationBuilder! builder, System.IServiceProvider! provider) -> void
+Terp.Akka.IWithEntityId
+Terp.Akka.IWithEntityId.EntityId.get -> string!
+Terp.Akka.RegistryExtensions
+Terp.Akka.ResolveExtensions
+Terp.Akka.StreamSupervisionExtensions

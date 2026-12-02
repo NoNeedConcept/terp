@@ -9,7 +9,7 @@ using Terp.Threading;
 
 namespace Terp.Example;
 
-internal sealed class DemoWorker(IMeterFactory meterFactory, AppInfo app, WarmupGate gate, IHostApplicationLifetime lifetime)
+internal sealed class DemoWorker(IMeterFactory meterFactory, AppInfo app, WarmupGate gate, IHostApplicationLifetime lifetime, TimeProvider timeProvider)
     : BackgroundService
 {
     public const string MeterName = "Terp.Example";
@@ -23,12 +23,12 @@ internal sealed class DemoWorker(IMeterFactory meterFactory, AppInfo app, Warmup
         Console.WriteLine();
 
         PrintSetupTrace();
-        DemoTimerScope(meter);
+        await DemoTimerScopeAsync(meter, stoppingToken).ConfigureAwait(false);
         await DemoTimeAsync(meter, stoppingToken).ConfigureAwait(false);
         DemoCounterExtensions(meter);
         DemoBackoff();
         await DemoHttpMetrics(meter, stoppingToken).ConfigureAwait(false);
-        await DemoAsyncLock().ConfigureAwait(false);
+        await DemoAsyncLock(stoppingToken).ConfigureAwait(false);
         DemoDateTimeExtensions();
 
         lifetime.StopApplication();
@@ -46,28 +46,28 @@ internal sealed class DemoWorker(IMeterFactory meterFactory, AppInfo app, Warmup
         Console.WriteLine();
     }
 
-    private static void DemoTimerScope(Meter meter)
+    private async Task DemoTimerScopeAsync(Meter meter, CancellationToken ct)
     {
         Console.WriteLine("TimerScope: a histogram records the duration of each step, tagged with the step number");
         var stepDuration = meter.CreateHistogram<double>("demo.step.duration", "s");
         for (var step = 1; step <= 2; step++)
         {
-            using (stepDuration.StartTimer(new KeyValuePair<string, object?>("step", step)))
+            using (stepDuration.StartTimer(new KeyValuePair<string, object?>("step", step), timeProvider))
             {
-                Thread.Sleep(50);
+                await Task.Delay(TimeSpan.FromMilliseconds(50), timeProvider, ct).ConfigureAwait(false);
             }
         }
 
         Console.WriteLine();
     }
 
-    private static async Task DemoTimeAsync(Meter meter, CancellationToken ct)
+    private async Task DemoTimeAsync(Meter meter, CancellationToken ct)
     {
         Console.WriteLine("TimeAsync: times an async operation into a histogram with outcome tag");
         var asyncDuration = meter.CreateHistogram<double>("demo.async.duration", "s");
         await asyncDuration.TimeAsync(
-            async token => await Task.Delay(50, token).ConfigureAwait(false),
-            cancellationToken: ct).ConfigureAwait(false);
+            async token => await Task.Delay(TimeSpan.FromMilliseconds(50), timeProvider, token).ConfigureAwait(false),
+            timeProvider: timeProvider, cancellationToken: ct).ConfigureAwait(false);
         Console.WriteLine();
     }
 
@@ -123,11 +123,11 @@ internal sealed class DemoWorker(IMeterFactory meterFactory, AppInfo app, Warmup
         Console.WriteLine();
     }
 
-    private static async Task DemoAsyncLock()
+    private static async Task DemoAsyncLock(CancellationToken ct)
     {
         Console.WriteLine("AsyncLock: scoped async mutual exclusion");
         using var asyncLock = new AsyncLock();
-        using (await asyncLock.AcquireAsync().ConfigureAwait(false))
+        using (await asyncLock.AcquireAsync(ct).ConfigureAwait(false))
         {
             Console.WriteLine("  Lock acquired and released");
         }
@@ -135,10 +135,10 @@ internal sealed class DemoWorker(IMeterFactory meterFactory, AppInfo app, Warmup
         Console.WriteLine();
     }
 
-    private static void DemoDateTimeExtensions()
+    private void DemoDateTimeExtensions()
     {
         Console.WriteLine("DateTimeExtensions");
-        var now = DateTime.UtcNow;
-        Console.WriteLine($"  workday: {now.IsWorkday()}, weekend: {now.IsWeekend()}, in one hour is in the future: {now.AddHours(1).IsInFuture()}");
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        Console.WriteLine($"  workday: {now.IsWorkday()}, weekend: {now.IsWeekend()}, in one hour is in the future: {now.AddHours(1).IsInFuture(timeProvider)}");
     }
 }

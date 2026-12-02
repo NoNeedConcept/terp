@@ -12,7 +12,7 @@ dotnet add package Terp.Akka
 ```
 
 ```csharp
-using Terp.Akka;            // registry lookups, resolve, backoff, context, Option matching, IWithEntityId
+using Terp.Akka;            // registry lookups, resolve, backoff, stream supervision, context, Option matching, IWithEntityId
 using Terp.Akka.Hosting;    // ActorSystemSetup, IActorRegistration
 using Terp.Akka.Entities;   // EntityRegionActor, WithEntityRegion, EntityIdExtractor
 ```
@@ -29,6 +29,7 @@ using Terp.Akka.Entities;   // EntityRegionActor, WithEntityRegion, EntityIdExtr
 | `IWithEntityId` | `Terp.Akka` | marker for types that carry an entity id | [Registry and context](/akka/registry) |
 | `IActorRegistration`, `AddActorRegistration`, `ApplyRegistrations` | `Terp.Akka.Hosting` | let libraries declare actors the host dispatches | [Actor registration](/akka/actor-registration) |
 | `BackoffOnFailure`, `BackoffOnStop` | `Terp.Akka` | wrap `Props` in a `BackoffSupervisor` with defaults | [Backoff helpers](/akka/backoff) |
+| `ResumeOnError(log)` | `Terp.Akka` | let a stream continue after a failing element, always logging the failure | [Stream supervision](/akka/stream-supervision) |
 | `EntityRegionActor`, `WithEntityRegion` | `Terp.Akka.Entities` | route messages to per-entity children with passivation, restart limits and metrics | [Entity region](/akka/entity-region) |
 | `Passivate` | `Terp.Akka.Entities` | entity-initiated passivation, compatible with Akka Cluster Sharding | [Entity region](/akka/entity-region) |
 

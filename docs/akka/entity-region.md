@@ -108,12 +108,7 @@ All options have defaults. Configure them with `with` expressions or a configure
 
 When an entity terminates without passivation (a crash), the region counts it as a restart. After `MaxRestarts` unexpected terminations within `RestartWindow`, the entity is stopped permanently: messages for it go to `DeadLetters` with an error log.
 
-Combine with `BackoffOnFailure` on the entity props if you want exponential backoff between restarts:
-
-```csharp
-builder.WithEntityRegion<OrderActor>(
-    resolver => resolver.Props<OrderActor>().BackoffOnFailure("order"));
-```
+Do not wrap the entity props in a backoff supervisor. An entity sends `Passivate` to its parent, and the region only accepts it from its direct children; behind a `BackoffSupervisor` the parent is the supervisor and passivation would not work. A stopped entity is recreated by the region on the next message for its ID, without a delay.
 
 ## Graceful drain
 

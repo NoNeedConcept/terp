@@ -28,7 +28,7 @@ Both packages share one version and are released together.
 | Package | What's inside | Depends on |
 |---------|--------------|------------|
 | **`Terp`** | Host setups (`ISetup<T>`), startup gates, metrics helpers (`TimerScope`, `TerpHttpMetricsHandler`), exponential backoff, port finder, async lock, date helpers | Microsoft.Extensions abstractions only |
-| **`Terp.Akka`** | Actor system setup (`ActorSystemSetup`), actor resolving with DI, actor registry, backoff supervisors, context helpers, entity region actor | `Terp` + Akka.Hosting |
+| **`Terp.Akka`** | Actor system setup (`ActorSystemSetup`), actor resolving with DI, actor registry, backoff supervisors, logging stream resume (`ResumeOnError(log)`), context helpers, entity region actor | `Terp` + Akka.Hosting |
 
 `Terp` has no ASP.NET Core reference and no concrete host dependency. It works with any host.
 
@@ -120,7 +120,7 @@ dotnet format Terp.slnx --verify-no-changes
 ```
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/); commitlint enforces them in CI.
-- `src/Terp.API.Tests` snapshots the public API. After an intentional change, review the diff and approve the new snapshot. Breaking changes need a `feat!:` commit.
+- The public API is pinned by PublicApiAnalyzers (`PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt` next to each library csproj). A new public member goes into `PublicAPI.Unshipped.txt`; breaking changes need a `*REMOVED*` entry and a `feat!:` commit.
 - See [AGENTS.md](https://github.com/NoNeedConcept/terp/blob/main/AGENTS.md) for code conventions.
 
 ## License
