@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Akka.Actor;
 using Akka.Hosting;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,12 +12,12 @@ namespace Terp.Akka.Hosting;
 /// </summary>
 public abstract class ActorSystemSetup : ISetup<IServiceCollection>
 {
-    /// <summary>Gets the name of the actor system: letters, digits, '-' and '_', starting with a letter or digit.</summary>
+    /// <summary>Gets the name of the actor system: ASCII letters, digits and '-', starting with a letter or digit (the rule Akka.NET itself enforces).</summary>
     protected abstract string ActorSystemName { get; }
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="context"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><see cref="ActorSystemName"/> is null, empty, whitespace, does not start with a letter or digit, or contains characters other than letters, digits, '-' and '_'.</exception>
+    /// <exception cref="ArgumentException"><see cref="ActorSystemName"/> is null, empty, whitespace, does not start with an ASCII letter or digit, or contains characters other than ASCII letters, digits and '-'.</exception>
     /// <exception cref="InvalidOperationException">An <c>ActorSystem</c> is already registered; a second registration would silently replace the first.</exception>
     public void Setup(IServiceCollection services, SetupContext context)
     {
@@ -40,6 +41,9 @@ public abstract class ActorSystemSetup : ISetup<IServiceCollection>
     /// <param name="serviceProvider">The application's service provider.</param>
     protected abstract void BuildSystem(AkkaConfigurationBuilder builder, IServiceProvider serviceProvider);
 
+    // The pattern Akka.NET applies in ActorSystemImpl; kept identical so a name accepted here also starts.
+    private static readonly Regex _namePattern = new("^[a-zA-Z0-9][a-zA-Z0-9-]*$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+
     private static void ValidateName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -47,10 +51,10 @@ public abstract class ActorSystemSetup : ISetup<IServiceCollection>
             throw new ArgumentException("The actor system name must not be null, empty or whitespace.", nameof(name));
         }
 
-        if (!char.IsAsciiLetterOrDigit(name[0]) || !name.All(static c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
+        if (!_namePattern.IsMatch(name))
         {
             throw new ArgumentException(
-                $"Invalid actor system name '{name}': only letters, digits, '-' and '_' are allowed, and it must start with a letter or digit.",
+                $"Invalid actor system name '{name}': only ASCII letters, digits and '-' are allowed, and it must start with a letter or digit.",
                 nameof(name));
         }
     }
