@@ -84,6 +84,44 @@ public sealed class StreamSupervisionExtensionsTests : TestKit
     }
 
     [Fact]
+    public async Task ResumeOnError_Flow_WithLog_TransientException_LogsWarning()
+    {
+        var log = new RecordingLoggingAdapter();
+        var failure = new TimeoutException("slow");
+        var flow = Flow.Create<int>()
+            .Select(x => FailOn(x, 3, failure))
+            .ResumeOnError(log);
+
+        var result = await RunAsync(Source.From([1, 2, 3, 4]).Via(flow));
+
+        var entry = Assert.Single(log.Entries);
+        Assert.Multiple(
+            () => Assert.Equal([1, 2, 4], result),
+            () => Assert.Equal(AkkaLogLevel.WarningLevel, entry.Level),
+            () => Assert.Same(failure, entry.Cause),
+            () => Assert.Equal("Stream supervision: Resume for transient TimeoutException", entry.Message));
+    }
+
+    [Fact]
+    public async Task ResumeOnError_Flow_WithLog_NonTransientException_LogsError()
+    {
+        var log = new RecordingLoggingAdapter();
+        var failure = new InvalidOperationException("boom");
+        var flow = Flow.Create<int>()
+            .Select(x => FailOn(x, 3, failure))
+            .ResumeOnError(log);
+
+        var result = await RunAsync(Source.From([1, 2, 3, 4]).Via(flow));
+
+        var entry = Assert.Single(log.Entries);
+        Assert.Multiple(
+            () => Assert.Equal([1, 2, 4], result),
+            () => Assert.Equal(AkkaLogLevel.ErrorLevel, entry.Level),
+            () => Assert.Same(failure, entry.Cause),
+            () => Assert.Equal("Stream supervision: Resume for unexpected InvalidOperationException — element dropped, state preserved", entry.Message));
+    }
+
+    [Fact]
     public async Task ResumeOnError_Source_WithLog_TransientException_LogsWarning()
     {
         var log = new RecordingLoggingAdapter();
@@ -162,7 +200,7 @@ public sealed class StreamSupervisionExtensionsTests : TestKit
     [Fact]
     public async Task ResumeOnError_Source_PreservesMaterializedValue()
     {
-        var source = Source.From([1, 2]).MapMaterializedValue(_ => "mat").ResumeOnError();
+        var source = Source.From([1, 2]).MapMaterializedValue(_ => "mat").ResumeOnError(new RecordingLoggingAdapter());
 
         var (mat, completion) = source.ToMaterialized(Sink.Seq<int>(), Keep.Both).Run(Sys.Materializer());
         var result = await completion.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
@@ -175,7 +213,7 @@ public sealed class StreamSupervisionExtensionsTests : TestKit
     [Fact]
     public async Task ResumeOnError_Flow_PreservesMaterializedValue()
     {
-        var flow = Flow.Create<int>().MapMaterializedValue(_ => "mat").ResumeOnError();
+        var flow = Flow.Create<int>().MapMaterializedValue(_ => "mat").ResumeOnError(new RecordingLoggingAdapter());
 
         var (mat, completion) = Source.From([1, 2])
             .ViaMaterialized(flow, Keep.Right)

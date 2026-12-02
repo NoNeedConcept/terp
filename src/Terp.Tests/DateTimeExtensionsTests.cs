@@ -42,8 +42,21 @@ public sealed class DateTimeExtensionsTests
     [Fact]
     public void IsToday_DefaultProvider_UsesSystemClock()
     {
-        Assert.True(DateTime.Now.IsToday());
-        Assert.True(DateTime.UtcNow.IsToday());
+        // The default provider reads the system clock, so bracket the call between two clock reads:
+        // unless the local day changed in between, a timestamp taken now is today.
+        var localBefore = DateTime.Now;
+        var local = localBefore.IsToday();
+        var localAfter = DateTime.Now;
+
+        var utcBefore = DateTime.UtcNow;
+        var utc = utcBefore.IsToday();
+        var utcAfter = DateTime.UtcNow;
+
+        Assert.Multiple(
+            () => Assert.True(local || localBefore.Date != localAfter.Date),
+            () => Assert.True(utc || utcBefore.ToLocalTime().Date != utcAfter.ToLocalTime().Date),
+            () => Assert.False(DateTime.Now.AddDays(-2).IsToday()),
+            () => Assert.False(DateTime.UtcNow.AddDays(-2).IsToday()));
     }
 
     [Fact]

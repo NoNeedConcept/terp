@@ -53,37 +53,100 @@ public sealed class ActorSystemSetupTests
 
         var ex = Assert.Throws<InvalidOperationException>(() => builder.Setups().Add(container));
 
-        Assert.NotEmpty(ex.Message);
+        Assert.Multiple(
+            () => Assert.Contains("already registered", ex.Message, StringComparison.Ordinal),
+            () => Assert.Contains("'test-system'", ex.Message, StringComparison.Ordinal));
+    }
+
+    public static TheoryData<string> ValidNames =>
+    [
+        "a",
+        "1abc",
+        "A",
+        "9",
+        "my-system",
+        "my-system-2",
+        "trailing-",
+        "UPPER-lower-123",
+        "a--b",
+    ];
+
+    public static TheoryData<string> InvalidNames =>
+    [
+        "",
+        " ",
+        "  ",
+        "-leading-dash",
+        "-",
+        "_leading-underscore",
+        "my-system_2",
+        "trailing_",
+        "has space",
+        "has/slash",
+        "dot.ted",
+        "umlaut-ä",
+        "ä",
+        "tab\tname",
+        "with:colon",
+        "with@at",
+        "٣",
+    ];
+
+    [Theory(Timeout = 30000)]
+    [MemberData(nameof(ValidNames))]
+    public async Task Setup_ValidActorSystemName_StartsActorSystemUnderThatName(string name)
+    {
+        var builder = Host.CreateApplicationBuilder();
+        builder.Setups().Add(new TestActorSystemSetup(name));
+        using var host = builder.Build();
+
+        await host.StartAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
+
+        Assert.Equal(name, host.Services.GetRequiredService<ActorSystem>().Name);
+        await host.StopAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
     }
 
     [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("  ")]
-    [InlineData("-leading-dash")]
-    [InlineData("_leading-underscore")]
-    [InlineData("has space")]
-    [InlineData("has/slash")]
-    [InlineData("dot.ted")]
-    [InlineData("umlaut-ä")]
-    public void Setup_InvalidActorSystemName_ThrowsArgumentException(string? name)
+    [MemberData(nameof(InvalidNames))]
+    public void Setup_InvalidActorSystemName_ThrowsArgumentException(string name)
     {
         var builder = Host.CreateApplicationBuilder();
 
-        var ex = Assert.ThrowsAny<ArgumentException>(() => builder.Setups().Add(new TestActorSystemSetup(name!)));
+        var ex = Assert.Throws<ArgumentException>(() => builder.Setups().Add(new TestActorSystemSetup(name)));
 
         Assert.Equal("name", ex.ParamName);
     }
 
-    [Theory]
-    [InlineData("a")]
-    [InlineData("1abc")]
-    [InlineData("my-system_2")]
-    public void Setup_ValidActorSystemName_DoesNotThrow(string name)
+    [Fact]
+    public void Setup_NullActorSystemName_ThrowsArgumentException()
     {
         var builder = Host.CreateApplicationBuilder();
 
-        builder.Setups().Add(new TestActorSystemSetup(name));
+        var ex = Assert.Throws<ArgumentException>(() => builder.Setups().Add(new TestActorSystemSetup(null!)));
+
+        Assert.Equal("name", ex.ParamName);
+    }
+
+    [Fact]
+    public void Setup_InvalidActorSystemName_MessageNamesTheAllowedCharacters()
+    {
+        var builder = Host.CreateApplicationBuilder();
+
+        var ex = Assert.Throws<ArgumentException>(() => builder.Setups().Add(new TestActorSystemSetup("my-system_2")));
+
+        Assert.StartsWith(
+            "Invalid actor system name 'my-system_2': only ASCII letters, digits and '-' are allowed, and it must start with a letter or digit.",
+            ex.Message,
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidNames))]
+    public void ActorSystemCreate_InvalidActorSystemName_AkkaRejectsTheSameNames(string name)
+    {
+        var ex = Assert.Throws<ArgumentException>(() => ActorSystem.Create(name));
+
+        Assert.Equal("name", ex.ParamName);
     }
 
     [Fact]

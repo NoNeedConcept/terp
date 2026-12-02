@@ -147,8 +147,13 @@ public sealed class StartupGateHostedServiceTests
     [Fact(Timeout = 5000)]
     public async Task StartingAsync_NoGates_CompletesImmediately()
     {
-        var service = Create([]);
+        List<TimeSpan> delays = [];
+        var service = Create([], delays: delays);
 
-        await service.StartingAsync(TestContext.Current.CancellationToken);
+        var task = service.StartingAsync(TestContext.Current.CancellationToken);
+
+        Assert.True(task.IsCompletedSuccessfully);
+        await task.ConfigureAwait(true);
+        Assert.Empty(delays);
     }
 }

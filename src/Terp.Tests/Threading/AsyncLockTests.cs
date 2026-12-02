@@ -69,11 +69,16 @@ public sealed class AsyncLockTests
 
         var scope1 = await sut.AcquireAsync(ct);
         var waitTask = sut.AcquireAsync(ct);
+        Assert.False(waitTask.IsCompleted);
 
         scope1.Dispose();
 
         var scope2 = await waitTask.AsTask().WaitAsync(TimeSpan.FromSeconds(5), ct);
         scope2.Dispose();
+
+        var third = sut.AcquireAsync(ct);
+        Assert.True(third.IsCompletedSuccessfully);
+        (await third.ConfigureAwait(true)).Dispose();
     }
 
     [Fact(Timeout = 5000)]

@@ -105,14 +105,15 @@ public sealed class TimerScopeTests
     [Fact]
     public void Dispose_DefaultInstance_RecordsNothing()
     {
-        var ex = Record.Exception(() =>
-        {
-            TimerScope scope = default;
-            scope.Fail();
-            scope.Dispose();
-        });
+        using var meter = new Meter("test.timer.default");
+        var histogram = meter.CreateHistogram<double>("op.duration", "s");
+        using var collector = new MetricCollector(meter);
 
-        Assert.Null(ex);
+        TimerScope scope = default;
+        scope.Fail();
+        scope.Dispose();
+
+        Assert.Empty(collector.For("op.duration"));
     }
 
     [Fact]
@@ -142,13 +143,14 @@ public sealed class TimerScopeTests
         using var meter = new Meter("test.timer.nolistener");
         var histogram = meter.CreateHistogram<double>("op.duration", "s");
 
-        var ex = Record.Exception(() =>
+        using (var timer = histogram.StartTimer())
         {
-            using var timer = histogram.StartTimer();
             timer.Fail();
-        });
+        }
 
-        Assert.Null(ex);
+        // a listener attached afterwards sees nothing: nothing was recorded while nobody listened
+        using var collector = new MetricCollector(meter);
+        Assert.Empty(collector.For("op.duration"));
     }
 
     [Fact]
