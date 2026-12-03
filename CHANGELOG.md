@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.3](https://github.com/NoNeedConcept/terp/compare/v0.2.2...v0.2.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* validate actor system names with akka's own rule ([604de29](https://github.com/NoNeedConcept/terp/commit/604de29f154dc8fa97cba7572d0c126b6a849b6b))
+
+
+### Documentation
+
+* deduplicate AGENTS.md conventions by referencing Anvil base ([63eefb3](https://github.com/NoNeedConcept/terp/commit/63eefb35f37c512f14697313cf11e8357111dd02))
+
 ## [0.2.2](https://github.com/NoNeedConcept/terp/compare/v0.2.1...v0.2.2) (2026-11-26)
 
 
