@@ -59,7 +59,7 @@ src/
 
 Namespaces: `Terp` has `Terp.Diagnostics` (metrics helpers: `TimerScope`, `TimeAsync`/`HistogramTimerExtensions`, `TerpHttpMetricsHandler`), `Terp.Resilience`, `Terp.Network`,
 `Terp.Threading` (`AsyncLock`, `AsyncLockScope`),
-`Terp.Hosting` (`ISetup`, `ISetup<T>`, `SetupContext`, `SetupExtensions`, `ApplicationSetupExtensions`) and `Terp.Hosting.Gates` (`IStartupGate`, `AddStartupGate`).
+`Terp.Hosting` (`ISetup`, `ISetup<T>`, `SetupContext`, `SetupChain<T>`, `BuilderSetupChainExtensions`, `ApplicationSetupChainExtensions`) and `Terp.Hosting.Gates` (`IStartupGate`, `AddStartupGate`).
 A typical host needs `using Terp.Hosting;` plus `Terp.Hosting.Gates` at most.
 `Terp.Akka` holds registry lookups, resolve extensions, backoff helpers, context extensions, `Option<T>` matching and `IWithEntityId`.
 `Terp.Akka.Hosting` holds `ActorSystemSetup`, `IActorRegistration` (modular actor topology) and `ActorRegistrationExtensions`.
@@ -76,6 +76,15 @@ dotnet test --solution Terp.slnx   # run from src/ (global.json selects Microsof
 ```
 
 Always use the solution file, never individual csproj files.
+
+## Area guides
+
+Area-specific rules live in `.claude/rules/`. Claude Code loads them automatically when it touches a matching path; other agents read the matching file first.
+
+| Working on | Read |
+|------------|------|
+| Setups, startup gates, `ActorSystemSetup`, actor registrations (`src/Terp/Hosting`, `src/Terp.Akka/Hosting`, the examples) | `.claude/rules/hosting-setups.md` |
+| Release workflow, release-please, NuGet trusted publishing | `.claude/rules/release.md` |
 
 ## Guardrails
 
@@ -100,24 +109,6 @@ Always use the solution file, never individual csproj files.
   version. At release the unshipped entries move to `PublicAPI.Shipped.txt`. Standing owner rule: the public API stays exactly as it is;
   no removals, renames, `[Obsolete]` markings or new members unless the owner asks for it.
 
-## Setups (namespace Terp.Hosting, in Terp)
-
-- `ISetup` is a marker; `ISetup<in TTarget>` has one method, always `Setup(TTarget target, SetupContext context)`. A class implements it once per target.
-  The target is what may be changed, `SetupContext` is read-only (`Configuration`, `Environment`). Classes are named `XxxSetup`.
-- Which `ISetup<T>` for what: `IConfigurationManager` (configuration sources), `ILoggingBuilder`, `IServiceCollection`, `IMetricsBuilder`,
-  `IHostApplicationBuilder` / `WebApplicationBuilder` (full builder access, explicit exception), `WebApplication` / any `IHost` (after `Build()`, `app.Setup(...)`).
-- Ordering: `builder.Setup(s)` runs immediately, in call order. Inside one setup the targets run in a fixed internal order: configuration, logging, services, metrics, builder.
-  There are no public phase numbers, no discovery (`SetupAll*`, source generator) and no `[SetupOrder]`/`[SetupIgnore]`; setups are listed explicitly. Discovery, a generator and
-  the target registry (`AddSetupTarget`) exist on branch `archive/generator` and can return if a real need appears.
-- Dispatch is pure pattern matching (`setup is ISetup<IServiceCollection>` ...; the builder target is `ISetup<TBuilder>` with the static receiver type, so contravariance makes
-  `ISetup<IHostApplicationBuilder>` fit every builder). It is reflection-free and trim/AOT-safe; do not add reflection. `Terp.Example` publishes with Native AOT and 0 warnings to prove it.
-  A setup matching no target throws `InvalidOperationException`; a mismatching extra builder target next to a matching one cannot be detected without reflection and is ignored (tested).
-- Startup gates (`Terp.Hosting.Gates`): `IStartupGate`, `AddStartupGate<T>()`, `AddStartupGate(name, check)`; one internal hosted service polls the open gates in `StartingAsync` with `Terp.Resilience.Backoff`
-  and fixed constants (1 s initial, 30 s max, 10 s per check). No options.
-- `ActorSystemSetup` (`Terp.Akka.Hosting`, abstract, `ISetup<IServiceCollection>`) owns the one actor system: abstract `ActorSystemName` (validated eagerly) and `BuildSystem(AkkaConfigurationBuilder, IServiceProvider)`.
-  Domain actors are added in `BuildSystem`. Libraries declare actors via `IActorRegistration` (`Terp.Akka.Hosting`, registered as `AddSingleton<IActorRegistration>` or `AddActorRegistration<T>()`);
-  the host dispatches them with `builder.ApplyRegistrations(provider)` at the desired point in `BuildSystem`. There are no general contributor setups for `ISetup<T>` targets.
-
 ## C# conventions
 
 `.editorconfig` is authoritative; violations are build warnings, and CI (`GITHUB_ACTIONS` /
@@ -134,7 +125,7 @@ Base rules: see Anvil C# Conventions. Additional Terp rules:
 - Helpers without state are `static` classes (CA1052); types are `sealed` by default (CA1852).
 - Test classes: `XxxTests`, `public sealed`, file name = class name; async tests use `TestContext.Current.CancellationToken`.
 - Warnings are errors in CI. Never suppress them: no `#pragma`, no `.editorconfig` changes.
-- Do not add analyzer NuGet packages except `Microsoft.CodeAnalysis.PublicApiAnalyzers` (public API pinning); the SDK analyzers (`AnalysisLevel` `latest-recommended`) are enough otherwise.
+- Do not add analyzer NuGet packages except `Microsoft.CodeAnalysis.PublicApiAnalyzers` (public API pinning); the SDK analyzers are enough otherwise.
 - Enum-to-string: explicit `switch` with `ArgumentOutOfRangeException` default, not `ToString().ToLower()`.
 
 ## Akka conventions
@@ -167,29 +158,8 @@ Base assertion and test philosophy rules: see Anvil Testing conventions. Terp-sp
   `ContinuousIntegrationBuild=true` (set automatically on GitHub Actions) only adds deterministic-build settings; `-p:ContinuousIntegrationBuild=true` (use `-p:`, not `/p:`, in Git Bash) reproduces CI.
 - `EnforceCodeStyleInBuild` is on, so code-style rules from `.editorconfig` (IDE*) fail the CI build too.
 - Documentation file: `src/Directory.Build.props` sets `GenerateDocumentationFile=true` for every project; the two test projects (`Terp.Tests`, `Terp.Akka.Tests`) turn it off in their csproj, the example projects keep it on. Nowhere is CS1591 silenced: `src/.editorconfig` is the unmodified .NET default plus three settings, and the repository-root `.editorconfig` relaxations for `**.Tests` and `**.Example` are not applied to `src/**`, because `src/.editorconfig` sets `root = true`. CS1591 does not fire in the examples because their types are `internal`. CA2007 and the naming/type rules above (`ConfigureAwait`, `static` helpers, `sealed` types) are conventions checked in review, not build-enforced.
-- `.github/workflows/extra-ci.yml` publishes `Terp.Example` with Native AOT on every pull request, so trim/AOT warnings in `Terp` fail CI.
-  The shared `dotnet-ci.yml` only builds, tests and formats, it does not run ILC. Locally this needs the MSVC toolchain (a VS developer shell on Windows).
-
-## Release setup (one-time)
-
-Publishing uses NuGet trusted publishing (OIDC), the same as Signal.Bot and WebSocket.Rx. The publish job lives in `release.yml` itself
-(the OIDC `job_workflow_ref` must match the policy), so no API key is stored.
-
-1. GitHub: create the environment `nuget` (Settings, Environments) and the repository secret `NUGET_USER` (the NuGet.org user name that owns the policy).
-2. NuGet.org: create a trusted publishing policy for the owner account with repository `NoNeedConcept/terp`, workflow `release.yml`, environment `nuget`.
-   Do this for both package IDs `Terp` and `Terp.Akka`. If NuGet.org does not allow a policy before the package ID exists, the first push of each package needs a
-   one-off API key instead: add a repository secret `NUGET_API_KEY` (scope Push, glob `Terp*`) and temporarily pass it as `--api-key` in the `Push released packages to NuGet`
-   step in place of the `NuGet/login` output; switch back once the policies exist.
-3. GitHub: allow Actions to create pull requests (Settings, Actions, General, Workflow permissions) so release-please can open its PRs.
-4. If `main` is protected, the release-please PRs must be mergeable by you (required checks `dotnet` and `commits` run on them like on any PR).
-
-### First release (0.1.0)
-
-`release-please-config.json` pins `"release-as": "0.1.0"`, so the first release PR proposes 0.1.0 regardless of the commit history.
-After merging it, remove the `"release-as"` line (commit `ci: remove release-as after first release`). Otherwise release-please keeps proposing 0.1.0.
-
-Symbols are embedded in the assemblies (`DebugType` embedded, SourceLink via `PublishRepositoryUrl`/`EmbedUntrackedSources`), so there is no separate `.snupkg`.
-The package README is the root `README.md`, packed by `src/Directory.Build.props` for every packable project.
+- `.github/actions/ci-post-build` publishes `Terp.Example` with Native AOT, so trim/AOT warnings in `Terp` fail CI.
+  The shared `dotnet-ci.yml` itself only builds, tests and formats; it runs this action as its post-build hook (toolchain from `.github/actions/ci-setup`). Locally this needs the MSVC toolchain (a VS developer shell on Windows).
 
 ## Brand
 
