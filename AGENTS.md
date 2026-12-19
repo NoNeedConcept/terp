@@ -71,7 +71,7 @@ There are exactly two packages (`Terp` <- `Terp.Akka`); new functionality goes i
 The build command runs from the repo root; `dotnet test` and `dotnet format` (which use `Terp.slnx` without a path) run from `src/`:
 
 ```powershell
-dotnet build src/Terp.slnx   # add -p:ContinuousIntegrationBuild=true to treat warnings as errors like CI
+dotnet build src/Terp.slnx   # add -p:ContinuousIntegrationBuild=true for CI's deterministic-build settings (warnings already fail the build)
 dotnet test --solution Terp.slnx   # run from src/ (global.json selects Microsoft.Testing.Platform)
 ```
 
@@ -111,8 +111,8 @@ Area-specific rules live in `.claude/rules/`. Claude Code loads them automatical
 
 ## C# conventions
 
-`.editorconfig` is authoritative; violations are build warnings, and CI (`GITHUB_ACTIONS` /
-`ContinuousIntegrationBuild`) turns all warnings into errors. Fix warnings locally with
+`.editorconfig` is authoritative; violations are build warnings, and `TreatWarningsAsErrors`
+makes every warning fail the build, locally and in CI. Fix warnings locally with
 `dotnet format Terp.slnx` and check with `dotnet format Terp.slnx --verify-no-changes` (both from `src/`).
 
 Base rules: see Anvil C# Conventions. Additional Terp rules:
@@ -124,7 +124,7 @@ Base rules: see Anvil C# Conventions. Additional Terp rules:
 - `ConfigureAwait(false)` in library code, examples and tests (a convention checked in review; the default `.editorconfig` does not enforce CA2007; where a test must resume on its context use `ConfigureAwait(true)`).
 - Helpers without state are `static` classes (CA1052); types are `sealed` by default (CA1852).
 - Test classes: `XxxTests`, `public sealed`, file name = class name; async tests use `TestContext.Current.CancellationToken`.
-- Warnings are errors in CI. Never suppress them: no `#pragma`, no `.editorconfig` changes.
+- Warnings are errors, locally and in CI. Never suppress them: no `#pragma`, no `.editorconfig` changes.
 - Do not add analyzer NuGet packages except `Microsoft.CodeAnalysis.PublicApiAnalyzers` (public API pinning); the SDK analyzers are enough otherwise.
 - Enum-to-string: explicit `switch` with `ArgumentOutOfRangeException` default, not `ToString().ToLower()`.
 
@@ -157,7 +157,7 @@ Base assertion and test philosophy rules: see Anvil Testing conventions. Terp-sp
 - `TreatWarningsAsErrors` is enabled unconditionally in `src/Directory.Build.props`, locally and in CI.
   `ContinuousIntegrationBuild=true` (set automatically on GitHub Actions) only adds deterministic-build settings; `-p:ContinuousIntegrationBuild=true` (use `-p:`, not `/p:`, in Git Bash) reproduces CI.
 - `EnforceCodeStyleInBuild` is on, so code-style rules from `.editorconfig` (IDE*) fail the CI build too.
-- Documentation file: `src/Directory.Build.props` sets `GenerateDocumentationFile=true` for every project; the two test projects (`Terp.Tests`, `Terp.Akka.Tests`) turn it off in their csproj, the example projects keep it on. Nowhere is CS1591 silenced: `src/.editorconfig` is the unmodified .NET default plus three settings, and the repository-root `.editorconfig` relaxations for `**.Tests` and `**.Example` are not applied to `src/**`, because `src/.editorconfig` sets `root = true`. CS1591 does not fire in the examples because their types are `internal`. CA2007 and the naming/type rules above (`ConfigureAwait`, `static` helpers, `sealed` types) are conventions checked in review, not build-enforced.
+- Documentation file: `src/Directory.Build.props` sets `GenerateDocumentationFile=true` for every project; the two test projects (`Terp.Tests`, `Terp.Akka.Tests`) turn it off in their csproj, the example projects keep it on. Nowhere is CS1591 silenced: `src/.editorconfig` is the unmodified .NET default plus three settings and sets `root = true`, so the repository-root `.editorconfig` does not apply to `src/**`. CS1591 does not fire in the examples because their types are `internal`. CA2007 and the naming/type rules above (`ConfigureAwait`, `static` helpers, `sealed` types) are conventions checked in review, not build-enforced.
 - `.github/actions/ci-post-build` publishes `Terp.Example` with Native AOT, so trim/AOT warnings in `Terp` fail CI.
   The shared `dotnet-ci.yml` itself only builds, tests and formats; it runs this action as its post-build hook (toolchain from `.github/actions/ci-setup`). Locally this needs the MSVC toolchain (a VS developer shell on Windows).
 
