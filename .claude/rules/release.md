@@ -20,9 +20,9 @@ Publishing uses NuGet trusted publishing (OIDC), the same as Signal.Bot and WebS
 3. GitHub: allow Actions to create pull requests (Settings, Actions, General, Workflow permissions) so release-please can open its PRs.
 4. If `main` is protected, the release-please PRs must be mergeable by you (required checks `dotnet` and `commits` run on them like on any PR).
 
-### First release (0.1.0)
+### Versioning
 
-The first release (0.1.0) is done: `release-please-config.json` no longer contains `"release-as"` and `.release-please-manifest.json` is past 0.1.0. Do not re-add `"release-as"`.
+release-please derives the version from the commits. Do not add `"release-as"` to `release-please-config.json`.
 
 Symbols are embedded in the assemblies (`DebugType` embedded, SourceLink via `PublishRepositoryUrl`/`EmbedUntrackedSources`), so there is no separate `.snupkg`.
 The package README is the root `README.md`, packed by `src/Directory.Build.props` for every packable project.
