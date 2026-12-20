@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.3](https://github.com/NoNeedConcept/terp/compare/v0.2.2...v0.2.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* validate actor system names with akka's own rule ([604de29](https://github.com/NoNeedConcept/terp/commit/604de29f154dc8fa97cba7572d0c126b6a849b6b))
+
+
+### Documentation
+
+* correct agent instructions and move setup and release notes into rules ([f706fbc](https://github.com/NoNeedConcept/terp/commit/f706fbc1809b772b266d1da1466788f8a040633d))
+* correct warnings-as-errors, editorconfig and release step descriptions ([ba990b5](https://github.com/NoNeedConcept/terp/commit/ba990b5e190d4816a63b1ee8cce8ad0d6bb9ea2b))
+* deduplicate AGENTS.md conventions by referencing Anvil base ([63eefb3](https://github.com/NoNeedConcept/terp/commit/63eefb35f37c512f14697313cf11e8357111dd02))
+* replace build-time version with NuGet badges and add AOT to landing page ([15bd3f5](https://github.com/NoNeedConcept/terp/commit/15bd3f52d3f00640c72a348b892f36d3fef8b8d0))
+* state the release-as rule without release history ([9ecde6a](https://github.com/NoNeedConcept/terp/commit/9ecde6ac6f7b2f363307d19eb915a64a320f3351))
+
 ## [0.2.2](https://github.com/NoNeedConcept/terp/compare/v0.2.1...v0.2.2) (2026-11-26)
 
 
