@@ -187,10 +187,10 @@ importers:
     devDependencies:
       '@fontsource-variable/geist':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
       '@fontsource-variable/geist-mono':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.1
       glob:
         specifier: ^15.0.0
         version: 15.0.12
@@ -470,11 +470,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/geist-mono@6.0.0':
-    resolution: {integrity: sha512-xdi6aauEbw+BpLHJbgjR3Q1nV1cuCeXMmYW+UWIGYGjFFPd4/dRkLJsQrRS5i2Oz/8wpGs+He7+KM2KcvAWMQw==}
+  '@fontsource-variable/geist-mono@6.0.1':
+    resolution: {integrity: sha512-Co7agl6kVwqt2vxr8w+FNJ00PeGAwctARJOR4zEVJfQwRxIl88ZZ65CmnUhDABkdnWKF3JLh1hLUYXQCiBc8JA==}
 
-  '@fontsource-variable/geist@6.0.0':
-    resolution: {integrity: sha512-c4kbxQHB3wrKnYqGk1TiaSLDe6UifVRBAEGjAYRHBBqNdTQDjC2CMbC7YWqkvpXh04NjxXfNAV1/8SoQZ0gQQg==}
+  '@fontsource-variable/geist@6.0.1':
+    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
 
   '@iconify-json/simple-icons@1.2.107':
     resolution: {integrity: sha512-rSewGYyWwItIp+wn9sUC6V4ILwwkOxYaVVrw3Tn/oL3R1OuQUEvgyY7Tu9B9sJCBwq2b2yogbyJ7xaxa7EFXFA==}
@@ -1555,9 +1555,9 @@ snapshots:
   '@esbuild/win32-x64@0.21.5':
     optional: true
 
-  '@fontsource-variable/geist-mono@6.0.0': {}
+  '@fontsource-variable/geist-mono@6.0.1': {}
 
-  '@fontsource-variable/geist@6.0.0': {}
+  '@fontsource-variable/geist@6.0.1': {}
 
   '@iconify-json/simple-icons@1.2.107':
     dependencies:
