@@ -193,7 +193,7 @@ importers:
         version: 6.0.1
       glob:
         specifier: ^15.0.0
-        version: 15.0.12
+        version: 15.0.17
       markdown-it-container:
         specifier: ^4.0.0
         version: 4.0.0
@@ -484,6 +484,9 @@ packages:
 
   '@isaacs/nonrecursive-glob-match@1.1.11':
     resolution: {integrity: sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==}
+
+  '@isaacs/nonrecursive-glob-match@1.1.14':
+    resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
 
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
@@ -921,8 +924,8 @@ packages:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
     engines: {node: 6.* || 8.* || >= 10.*}
 
-  glob@15.0.12:
-    resolution: {integrity: sha512-Ahx4V6mD0SUirAdkdd/PyxUIsoO0GOJH2gdqqkd6/X/6dGVay2G64j9V3hcFMRFEhCPLdXE3UXjV6dmDaWfi6w==}
+  glob@15.0.17:
+    resolution: {integrity: sha512-ZClFXPgIQl/n2mIs2fLmWdbzqW73zXTxz3woo0+UkRHC+eN3HqP/y52rWgDtjjXdTJr/lG8gbExvZBAQKWvLHw==}
     engines: {node: 20 || >=22}
 
   hast-util-to-html@9.0.7:
@@ -1078,6 +1081,10 @@ packages:
     resolution: {integrity: sha512-WHiydKyU5ZyO/Oyu3Cvgzx/P6Gxh8B7Gef9f+AprkOKVyFkCFuxPxvf1zCG1RUiQ1XkKINqazRCtpQSWgAm4Hw==}
     engines: {node: 20 || >=22}
 
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
+    engines: {node: 20 || >=22}
+
   minisearch@7.2.0:
     resolution: {integrity: sha512-dqT2XBYUOZOiC5t2HRnwADjhNS2cecp9u+TJRiJ1Qp/f5qjkeT5APcGPjHw+bz89Ms8Jp+cG4AlE+QZ/QnDglg==}
 
@@ -1095,8 +1102,8 @@ packages:
   oniguruma-to-es@3.1.1:
     resolution: {integrity: sha512-bUH8SDvPkH3ho3dvwJwfonjlQ4R80vjyvrU8YpxuROddv55vAEJrTuCuCVUhhsHbtlD9tGGbaNApGQckXhS8iQ==}
 
-  path-scurry@4.1.5:
-    resolution: {integrity: sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==}
+  path-scurry@4.1.8:
+    resolution: {integrity: sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==}
     engines: {node: 20 || >=22}
 
   path-to-regexp@6.3.0:
@@ -1567,6 +1574,8 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.11': {}
 
+  '@isaacs/nonrecursive-glob-match@1.1.14': {}
+
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
   '@rollup/rollup-android-arm-eabi@4.71.1':
@@ -1960,10 +1969,10 @@ snapshots:
 
   get-caller-file@2.0.5: {}
 
-  glob@15.0.12:
+  glob@15.0.17:
     dependencies:
-      minimatch: 11.0.23
-      path-scurry: 4.1.5
+      minimatch: 11.0.31
+      path-scurry: 4.1.8
 
   hast-util-to-html@9.0.7:
     dependencies:
@@ -2244,6 +2253,11 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.11
       brace-expansion: 5.1.6
 
+  minimatch@11.0.31:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.14
+      brace-expansion: 5.1.6
+
   minisearch@7.2.0: {}
 
   mitt@3.0.1: {}
@@ -2258,7 +2272,7 @@ snapshots:
       regex: 6.1.0
       regex-recursion: 6.0.2
 
-  path-scurry@4.1.5: {}
+  path-scurry@4.1.8: {}
 
   path-to-regexp@6.3.0: {}
 
